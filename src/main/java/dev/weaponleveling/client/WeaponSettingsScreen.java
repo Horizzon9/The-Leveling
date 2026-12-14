@@ -262,10 +262,14 @@ public final class WeaponSettingsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.fill(panelLeft - 5, 12, panelLeft + panelWidth + 5, panelBottom, 0xEE111827);
         graphics.fill(panelLeft - 5, 12, panelLeft + panelWidth + 5, 14, 0xFFD6A54D);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
 
         graphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFFFF);

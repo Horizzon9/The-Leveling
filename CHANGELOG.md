@@ -30,6 +30,7 @@ Bu proje [Semantic Versioning](https://semver.org/) yaklaşımını izler. Bu do
 | 26.1.2 | 26.1.2.124 | 0.20.1 / 0.155.3+26.1.2 | 25 | 18.0.2 | 26.1.12 / 26.1.11 |
 | 26.2 | 26.2.0.93 | 0.20.1 / 0.161.0+26.2 | 25 | 20.0.3 | 26.2.10 |
 | 26.3 | 26.3.0.99 | 0.20.1 / 0.165.0+26.3 | 25 | 21.0.0 | 26.3.5 |
+| 26.4 | 26.4.0.9-beta | 0.20.1 / 0.165.0+26.3 (geçici) | 25 | 21.0.0 (geçici) | 26.3.5 (geçici) |
 
 JAR adları bütün sürümlerde `the-leveling-<neoforge|fabric>-<minecraft>-1.2.0.jar` biçimindedir. Mod kimliği (`weaponleveling`), eşya verisi ve ağ protokolü değişmedi. 1.21.1'de seviyelenmiş eşyalar yeni sürümlerde aynı şekilde okunur.
 
@@ -55,6 +56,7 @@ JAR adları bütün sürümlerde `the-leveling-<neoforge|fabric>-<minecraft>-1.2
 ### Known issues
 
 - NeoForge 26.1 ve 26.1.1 için yalnızca beta yapılar var. Bu betalarda Jade geliştirme ortamında yüklenmez; dağıtılan JAR'lar Jade olmadan sorunsuz çalışır.
+- 26.4 portu (`ports/26.4`) 26.3'ten türetildi ve henüz derlenmedi. NeoForge 26.4 için yalnızca beta yapı var. Fabric API, Mod Menu ve Jade'in 26.4 sürümleri belirlenmediği için 26.3 sürümleri geçici olarak duruyor.
 - 1.21.11 ve 26.x NeoForge projelerinde JUnit test görevi FML başlatıcısında (`VersionSupportMatrix`) duruyor; birim testleri bu sürümlerin Gradle görevinden çalıştırılamıyor.
 - Bu sürüm oyun içinde test edilmedi. Bütün sürümler ve iki loader derlendi; mixin hedefleri her sürümün Minecraft jar'ından `javap` ile doğrulandı.
 
