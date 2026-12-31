@@ -5,6 +5,7 @@
     "#weaponleveling:levelable_axes",
     "minecraft:mace",
     "minecraft:trident",
+    "#minecraft:spears",
     {
       "id": "#c:tools/melee_weapon",
       "required": false
