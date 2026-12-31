@@ -67,7 +67,7 @@ public final class ClientEvents {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(IdentityAura::tick);
         TooltipEvents.register(ClientEvents::levelPanelFor);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(WeaponLevelingMod.MOD_ID, "leveling_overlays"),
-                (graphics, tickCounter) -> {
+                graphics -> {
                     LevelUpSealOverlay.render(graphics);
                     KillXpOverlay.render(graphics);
                 });

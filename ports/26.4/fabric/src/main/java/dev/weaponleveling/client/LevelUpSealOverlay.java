@@ -4,7 +4,7 @@ import dev.weaponleveling.config.ClientConfig;
 import dev.weaponleveling.core.model.LegacyTier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GuiPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;

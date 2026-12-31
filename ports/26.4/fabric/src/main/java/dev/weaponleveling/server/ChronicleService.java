@@ -187,7 +187,7 @@ public final class ChronicleService {
     private static void announce(ServerPlayer player, Component message) {
         player.sendSystemMessage(message.copy().withStyle(ChatFormatting.GOLD));
         player.connection.send(new ClientboundSoundPacket(
-                BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE),
+                SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
                 SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 0.6F, 1.25F,
                 player.getRandom().nextLong()));
     }
