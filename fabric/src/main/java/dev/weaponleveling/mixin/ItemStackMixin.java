@@ -1,7 +1,6 @@
 package dev.weaponleveling.mixin;
 
 import dev.weaponleveling.integration.BrokenWeaponHandler;
-import dev.weaponleveling.integration.LevelableItemEligibility;
 import dev.weaponleveling.server.DurabilityWarningService;
 import dev.weaponleveling.server.ShieldService;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +34,9 @@ public abstract class ItemStackMixin {
     @Unique
     private int weaponleveling$remainingBefore = -1;
 
+    @Unique
+    private boolean weaponleveling$preservedOnBreak;
+
     @Inject(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V", at = @At("HEAD"))
     private void weaponleveling$rememberDurability(int damage, ServerLevel level, ServerPlayer player, Consumer<Item> onBroken, CallbackInfo ci) {
         ItemStack self = (ItemStack) (Object) this;
@@ -56,7 +58,8 @@ public abstract class ItemStackMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
     private void weaponleveling$preserveBrokenWeapon(ItemStack stack, int amount, int damage, ServerPlayer player,
                                                       Consumer<ItemStack> onBroken) {
-        if (!BrokenWeaponHandler.preserveOnBreak(stack, player)) {
+        weaponleveling$preservedOnBreak = BrokenWeaponHandler.preserveOnBreak(stack, player);
+        if (!weaponleveling$preservedOnBreak) {
             stack.shrink(amount);
         }
     }
@@ -65,8 +68,9 @@ public abstract class ItemStackMixin {
             at = @At(value = "INVOKE", target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"))
     private void weaponleveling$skipVanillaBreakCallback(Consumer<Object> callback, Object rawItem) {
         // Vanilla's callback grants break statistics/advancements. The weapon was retained, so do not fire it.
-        if (!(rawItem instanceof Item item) || !dev.weaponleveling.config.ServerConfig.PRESERVE_BROKEN_ITEMS.get()
-                || !LevelableItemEligibility.isEligible(item.getDefaultInstance())) {
+        boolean preserved = weaponleveling$preservedOnBreak;
+        weaponleveling$preservedOnBreak = false;
+        if (!preserved) {
             callback.accept(rawItem);
         }
     }
