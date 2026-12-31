@@ -13,8 +13,10 @@ import dev.weaponleveling.integration.WeaponComponents;
 import dev.weaponleveling.integration.BrokenWeaponHandler;
 import dev.weaponleveling.integration.WeaponDamage;
 import dev.weaponleveling.integration.WeaponEligibility;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -183,10 +185,10 @@ public final class CombatEvents {
 
         // The held item only gets credit for real melee swings. Spells, magic, thorns and other mods'
         // indirect damage name the player as attacker but are not made with the weapon in hand.
-        if (directEntity != attacker || !source.is(DamageTypes.PLAYER_ATTACK)) {
+        if (directEntity != attacker || !source.is(DamageTypeTags.IS_PLAYER_ATTACK)) {
             return null;
         }
-        ItemStack weapon = attacker.getMainHandItem();
+        ItemStack weapon = attackingStack(attacker, source);
         if (!WeaponEligibility.isEligibleOnServer(weapon) || BrokenWeaponHandler.isBroken(weapon)) {
             return null;
         }
@@ -196,6 +198,14 @@ public final class CombatEvents {
             weapon.set(WeaponComponents.PROGRESS.get(), progress);
         }
         return new AttackWeapon(weapon, progress, null);
+    }
+
+    private static ItemStack attackingStack(ServerPlayer attacker, DamageSource source) {
+        ItemStack used = attacker.getUseItem();
+        if (source.is(DamageTypes.SPEAR) && used.has(DataComponents.KINETIC_WEAPON)) {
+            return used;
+        }
+        return attacker.getMainHandItem();
     }
 
     private static double entityMultiplier(LivingEntity target) {
