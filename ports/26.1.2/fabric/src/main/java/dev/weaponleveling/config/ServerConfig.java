@@ -235,7 +235,8 @@ public final class ServerConfig {
 
     public static java.util.List<Long> effectiveXpTable() {
         double multiplier = XP_REQUIREMENT_MULTIPLIER.get();
-        return XP_TABLE.get().stream().map(value -> XpCurve.scaleRequirement(value.longValue(), multiplier)).toList();
+        List<?> table = XP_TABLE.get();
+        return table.stream().map(value -> XpCurve.scaleRequirement(((Number) value).longValue(), multiplier)).toList();
     }
 
     public static LegacyPolicy legacyPolicy() {

@@ -24,6 +24,7 @@ sourceSets.main.resources {
 // Test-only commands live in a separate source set. They are loaded only when
 // Gradle is invoked with -PdevTools and are packaged exclusively by devJar.
 sourceSets {
+    gametest
     dev {
         java.srcDir('src/dev/java')
         // ModDevGradle contributes the mapped Minecraft/NeoForge classpath to
@@ -67,6 +68,11 @@ neoForge {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
         server {
             server()
             programArgument '--nogui'
@@ -84,9 +90,12 @@ neoForge {
         }
     }
 
+    addModdingDependenciesTo sourceSets.gametest
+
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
             if (devToolsEnabled.get()) {
                 sourceSet(sourceSets.dev)
             }
@@ -100,6 +109,7 @@ neoForge {
 }
 
 dependencies {
+    gametestImplementation sourceSets.main.output
     // Optional runtime integration: Jade discovers the annotated plugin only when it is installed.
     compileOnly 'maven.modrinth:jade:15.10.6+neoforge'
     // Development-only: load Jade in runClient without bundling it into this mod's JAR.

@@ -25,7 +25,6 @@ public final class LegacyTransferScreen extends AbstractContainerScreen<LegacyTr
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderSlotGuidance(graphics, mouseX, mouseY);
         renderTooltip(graphics, mouseX, mouseY);

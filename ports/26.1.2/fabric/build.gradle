@@ -50,6 +50,14 @@ dependencies {
     compileOnly "com.terraformersmc:modmenu:${modmenu_version}"
 }
 
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "weaponleveling-gametest"
+        enableClientGameTests = false
+    }
+}
+
 processResources {
     inputs.property "version", version
     inputs.property "mod_id", mod_id

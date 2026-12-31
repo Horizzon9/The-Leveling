@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "weaponleveling-gametest",
+  "version": "1.0.0",
+  "name": "The Leveling Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.weaponleveling.gametest.WeaponCombatGameTests"
+    ]
+  }
+}
