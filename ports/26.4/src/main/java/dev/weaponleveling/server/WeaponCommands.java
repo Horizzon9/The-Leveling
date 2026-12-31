@@ -2,6 +2,7 @@ package dev.weaponleveling.server;
 
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.MapCodec;
 import dev.weaponleveling.WeaponLevelingMod;
 import dev.weaponleveling.config.ServerConfig;
 import dev.weaponleveling.core.model.WeaponProgress;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -34,7 +36,7 @@ public final class WeaponCommands {
     public static void register(RegisterCommandsEvent event) {
         PlayerCommands.register(event.getDispatcher());
         event.getDispatcher().register(Commands.literal("weaponlevel")
-                .requires(WeaponCommands::hasCommandPermission)
+                .requires(Commands.hasPermission(ConfiguredPermission.INSTANCE))
                 .then(Commands.literal("get")
                         .executes(context -> get(context, sourcePlayer(context)))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -246,16 +248,25 @@ public final class WeaponCommands {
         return false;
     }
 
-    private static boolean hasCommandPermission(CommandSourceStack source) {
-        int level;
-        try {
-            level = ServerConfig.COMMAND_PERMISSION_LEVEL.get();
-        } catch (IllegalStateException configNotLoaded) {
-            // Data pack functions are parsed before the server config is loaded.
-            level = ServerConfig.COMMAND_PERMISSION_LEVEL.getDefault();
+    private enum ConfiguredPermission implements PermissionCheck {
+        INSTANCE;
+
+        @Override
+        public boolean check(PermissionSet source) {
+            int level;
+            try {
+                level = ServerConfig.COMMAND_PERMISSION_LEVEL.get();
+            } catch (IllegalStateException configNotLoaded) {
+                // Data pack functions are parsed before the server config is loaded.
+                level = ServerConfig.COMMAND_PERMISSION_LEVEL.getDefault();
+            }
+            return level <= 0 || source.hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(level)));
         }
-        return level <= 0 || Commands.hasPermission(new PermissionCheck.Require(
-                new Permission.HasCommandLevel(PermissionLevel.byId(level)))).test(source);
+
+        @Override
+        public MapCodec<ConfiguredPermission> codec() {
+            return MapCodec.unit(INSTANCE);
+        }
     }
 
     private static ServerPlayer sourcePlayer(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

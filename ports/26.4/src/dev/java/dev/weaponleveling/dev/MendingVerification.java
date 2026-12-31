@@ -1,15 +1,14 @@
 package dev.weaponleveling.dev;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.weaponleveling.WeaponLevelingMod;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.HolderSet;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +29,7 @@ public final class MendingVerification {
     }
 
     @SubscribeEvent
-    public static void verify(ServerStartedEvent event) throws CommandSyntaxException {
+    public static void verify(ServerStartedEvent event) {
         if (!Boolean.getBoolean("weaponleveling.verifyMending")) {
             return;
         }
@@ -40,7 +39,7 @@ public final class MendingVerification {
                 .getOrThrow(Enchantments.MENDING);
         var player = FakePlayerFactory.getMinecraft(level);
         player.getAbilities().instabuild = false;
-        var target = new Zombie(EntityType.ZOMBIE, level);
+        var target = new Zombie(EntityTypes.ZOMBIE, level);
         target.setNoAi(true);
         target.setPos(0, 100, 0);
         level.addFreshEntity(target);
@@ -54,14 +53,10 @@ public final class MendingVerification {
             String id = BuiltInRegistries.ITEM.getKey(item).toString();
             require(stack.supportsEnchantment(mending), id + " does not support Mending");
             target.setItemSlot(EquipmentSlot.MAINHAND, stack);
-            int result = server.getCommands().getDispatcher().execute(
-                    "enchant " + target.getUUID() + " minecraft:mending 1",
-                    server.createCommandSourceStack().withSuppressedOutput());
+            int result = applyMending(server, target);
             require(result == 1 && EnchantmentHelper.getItemEnchantmentLevel(mending, stack) == 1,
                     id + " failed /enchant");
-            int repeated = server.getCommands().getDispatcher().execute(
-                    "enchant " + target.getUUID() + " minecraft:mending 1",
-                    server.createCommandSourceStack().withSuppressedOutput());
+            int repeated = applyMending(server, target);
             require(repeated == 1 && EnchantmentHelper.getItemEnchantmentLevel(mending, stack) == 1,
                     id + " failed harmless Mending reapplication");
 
@@ -102,15 +97,9 @@ public final class MendingVerification {
         ItemStack infinityBow = new ItemStack(Items.BOW);
         infinityBow.enchant(infinity, 1);
         target.setItemSlot(EquipmentSlot.MAINHAND, infinityBow);
-        try {
-            server.getCommands().getDispatcher().execute(
-                    "enchant " + target.getUUID() + " minecraft:mending 1",
-                    server.createCommandSourceStack().withSuppressedOutput());
-            throw new IllegalStateException("Mending must still conflict with Infinity");
-        } catch (CommandSyntaxException expected) {
-            require(EnchantmentHelper.getItemEnchantmentLevel(mending, infinityBow) == 0,
-                    "Mending must not be added to an Infinity bow");
-        }
+        require(applyMending(server, target) == 0, "Mending must still conflict with Infinity");
+        require(EnchantmentHelper.getItemEnchantmentLevel(mending, infinityBow) == 0,
+                "Mending must not be added to an Infinity bow");
         target.discard();
         System.out.println("MENDING_VERIFICATION_OK: " + checked
                 + " damageable item types passed /enchant, reapplication and survival anvil;"
@@ -122,5 +111,14 @@ public final class MendingVerification {
         if (!condition) {
             throw new IllegalStateException("MENDING_VERIFICATION_FAILED: " + message);
         }
+    }
+
+    private static int applyMending(net.minecraft.server.MinecraftServer server, Zombie target) {
+        int[] applied = new int[1];
+        server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput()
+                        .withCallback((success, result) -> applied[0] = success ? result : 0),
+                "enchant " + target.getUUID() + " minecraft:mending 1");
+        return applied[0];
     }
 }

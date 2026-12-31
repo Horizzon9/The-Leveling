@@ -13,13 +13,16 @@ import dev.weaponleveling.integration.WeaponComponents;
 import dev.weaponleveling.integration.BrokenWeaponHandler;
 import dev.weaponleveling.integration.WeaponDamage;
 import dev.weaponleveling.integration.WeaponEligibility;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import dev.weaponleveling.network.KillXpPayload;
 import dev.weaponleveling.platform.event.DamageEvents;
 import dev.weaponleveling.platform.net.ModNetwork;
@@ -51,7 +54,7 @@ public final class CombatEvents {
         if (target == attacker) {
             return amount;
         }
-        AttackWeapon attackWeapon = resolveAttackWeapon(attacker, source.getDirectEntity());
+        AttackWeapon attackWeapon = resolveAttackWeapon(attacker, source);
         if (attackWeapon == null) {
             return amount;
         }
@@ -165,7 +168,8 @@ public final class CombatEvents {
         }
     }
 
-    private static AttackWeapon resolveAttackWeapon(ServerPlayer attacker, Entity directEntity) {
+    private static AttackWeapon resolveAttackWeapon(ServerPlayer attacker, DamageSource source) {
+        Entity directEntity = source.getDirectEntity();
         RangedWeaponTracker.RangedAttack rangedAttack = RangedWeaponTracker.findTrackedAttack(directEntity,
                 attacker.getUUID());
         if (rangedAttack != null) {
@@ -175,7 +179,10 @@ public final class CombatEvents {
             }
         }
 
-        ItemStack weapon = attacker.getMainHandItem();
+        if (directEntity != attacker || !source.is(DamageTypeTags.IS_PLAYER_ATTACK)) {
+            return null;
+        }
+        ItemStack weapon = attackingStack(attacker, source);
         if (!WeaponEligibility.isEligibleOnServer(weapon) || BrokenWeaponHandler.isBroken(weapon)) {
             return null;
         }
@@ -185,6 +192,14 @@ public final class CombatEvents {
             weapon.set(WeaponComponents.PROGRESS.get(), progress);
         }
         return new AttackWeapon(weapon, progress, null);
+    }
+
+    private static ItemStack attackingStack(ServerPlayer attacker, DamageSource source) {
+        ItemStack used = attacker.getUseItem();
+        if (source.is(DamageTypes.SPEAR) && used.has(DataComponents.KINETIC_WEAPON)) {
+            return used;
+        }
+        return attacker.getMainHandItem();
     }
 
     private static double entityMultiplier(LivingEntity target) {

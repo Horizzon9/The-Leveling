@@ -20,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import dev.weaponleveling.network.KillXpPayload;
 import dev.weaponleveling.platform.event.DamageEvents;
 import dev.weaponleveling.platform.net.ModNetwork;
@@ -51,7 +52,7 @@ public final class CombatEvents {
         if (target == attacker) {
             return amount;
         }
-        AttackWeapon attackWeapon = resolveAttackWeapon(attacker, source.getDirectEntity());
+        AttackWeapon attackWeapon = resolveAttackWeapon(attacker, source);
         if (attackWeapon == null) {
             return amount;
         }
@@ -165,7 +166,8 @@ public final class CombatEvents {
         }
     }
 
-    private static AttackWeapon resolveAttackWeapon(ServerPlayer attacker, Entity directEntity) {
+    private static AttackWeapon resolveAttackWeapon(ServerPlayer attacker, DamageSource source) {
+        Entity directEntity = source.getDirectEntity();
         RangedWeaponTracker.RangedAttack rangedAttack = RangedWeaponTracker.findTrackedAttack(directEntity,
                 attacker.getUUID());
         if (rangedAttack != null) {
@@ -175,6 +177,9 @@ public final class CombatEvents {
             }
         }
 
+        if (directEntity != attacker || !source.is(DamageTypes.PLAYER_ATTACK)) {
+            return null;
+        }
         ItemStack weapon = attacker.getMainHandItem();
         if (!WeaponEligibility.isEligibleOnServer(weapon) || BrokenWeaponHandler.isBroken(weapon)) {
             return null;

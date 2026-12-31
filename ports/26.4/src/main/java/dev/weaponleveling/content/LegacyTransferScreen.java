@@ -2,8 +2,9 @@ package dev.weaponleveling.content;
 
 import dev.weaponleveling.WeaponLevelingMod;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -39,8 +40,9 @@ public final class LegacyTransferScreen extends AbstractContainerScreen<LegacyTr
     }
 
     private void renderSlotGuidance(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (hoveredSlot != null && hoveredSlot.getItem().isEmpty()) {
-            Component hint = switch (hoveredSlot.index) {
+        SlotWidget hovered = getHoveredSlot();
+        if (hovered != null && hovered.slot().getItem().isEmpty()) {
+            Component hint = switch (hovered.slot().index) {
                 case LegacyTransferMenu.TEMPLATE_SLOT -> Component.translatable(
                         "container.weaponleveling.legacy_transfer.slot.template");
                 case LegacyTransferMenu.SOURCE_SLOT -> Component.translatable(

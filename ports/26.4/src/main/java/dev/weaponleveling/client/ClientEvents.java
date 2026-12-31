@@ -31,7 +31,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import dev.weaponleveling.network.RequestServerSettingsPayload;
@@ -231,7 +231,7 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
-    public static void renderLevelUpSeal(RenderGuiEvent.Post event) {
+    public static void renderLevelUpSeal(RenderHudEvent.Post event) {
         LevelUpSealOverlay.render(event);
         KillXpOverlay.render(event);
     }

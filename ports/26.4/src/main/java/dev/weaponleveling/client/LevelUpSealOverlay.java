@@ -4,12 +4,12 @@ import dev.weaponleveling.config.ClientConfig;
 import dev.weaponleveling.core.model.LegacyTier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GuiPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 
 /** Compact, hotbar-adjacent level-up presentation. It is client-only and never changes progression. */
 public final class LevelUpSealOverlay {
@@ -40,7 +40,7 @@ public final class LevelUpSealOverlay {
                 now + ClientConfig.LEVEL_UP_OVERLAY_DURATION_MS.get());
     }
 
-    public static void render(RenderGuiEvent.Post event) {
+    public static void render(RenderHudEvent.Post event) {
         if (activeSeal == null) {
             return;
         }

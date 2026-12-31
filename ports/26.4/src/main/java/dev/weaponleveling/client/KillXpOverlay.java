@@ -3,10 +3,10 @@ package dev.weaponleveling.client;
 import dev.weaponleveling.config.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GuiPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 
 /** Compact client-only kill-XP toast rendered with Minecraft's own advancement background. */
 public final class KillXpOverlay {
@@ -36,7 +36,7 @@ public final class KillXpOverlay {
                 now + ClientConfig.KILL_XP_OVERLAY_DURATION_MS.get());
     }
 
-    public static void render(RenderGuiEvent.Post event) {
+    public static void render(RenderHudEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (activeNotice == null) {
             return;
